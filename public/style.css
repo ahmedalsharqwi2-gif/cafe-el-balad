@@ -101,7 +101,7 @@ body{
 .wires::before{top:12px;box-shadow:0 26px 0 rgba(0,0,0,.6)}
 
 /* kiosk */
-.kiosk{position:absolute;top:0;left:0;right:0;height:24%;z-index:1;display:flex;flex-direction:column}
+.kiosk{position:absolute;top:0;left:0;right:0;height:21%;z-index:1;display:flex;flex-direction:column}
 .kiosk-sign{
   position:relative;text-align:center;padding:7px 10px 8px;margin:0 auto;width:min(250px,64%);border-radius:0 0 14px 14px;
   background:linear-gradient(180deg,#3a2416,#241509);
@@ -130,14 +130,14 @@ body{
 
 /* customer */
 .customer-zone{
-  position:absolute;left:0;right:0;bottom:22%;top:17%;
+  position:absolute;left:0;right:0;bottom:25%;top:19%;
   display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
   z-index:2;pointer-events:none;
 }
 .avatar-wrap{position:relative;transition:transform .5s cubic-bezier(.2,.9,.3,1.2);transform:translateY(140%)}
 .avatar-wrap.in{transform:translateY(0)}
 .avatar-wrap.out{transform:translateY(140%)}
-.avatar{width:clamp(118px,30vh,190px);filter:drop-shadow(0 18px 22px rgba(0,0,0,.55))}
+.avatar{width:clamp(112px,27vh,172px);filter:drop-shadow(0 18px 22px rgba(0,0,0,.55))}
 .avatar svg{width:100%;height:auto;display:block}
 .avatar .mouth{transform-origin:center;transform-box:fill-box}
 .avatar.talking .mouth{animation:talk .22s steps(2) infinite}
@@ -150,7 +150,7 @@ body{
 @keyframes shake{20%{transform:translateX(-8px) rotate(-2deg)}40%{transform:translateX(8px) rotate(2deg)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
 
 .name-tag{
-  margin-top:6px;font-size:11px;padding:3px 10px;border-radius:99px;
+  margin-top:8px;margin-bottom:2px;font-size:11px;padding:3px 10px;border-radius:99px;
   background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.1);
   color:rgba(247,236,217,.8);opacity:0;transition:.3s;
 }
@@ -163,10 +163,10 @@ body{
 }
 .patience.show{opacity:1}
 .customer-zone .bubble{margin-bottom:8px}
-.patience{order:1;margin:0 auto 8px}
-.bubble{order:0}
-.avatar-wrap{order:2}
-.name-tag{order:3}
+.patience{order:1;margin:0 auto 8px;flex:0 0 auto}
+.bubble{order:0;flex:0 0 auto}
+.avatar-wrap{order:2;flex:0 0 auto}
+.name-tag{order:3;flex:0 0 auto}
 .patience-fill{height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#6fcf7c,#a8d96b);transition:background .3s}
 .patience-fill.warn{background:linear-gradient(90deg,#ffb545,#ffd68a)}
 .patience-fill.danger{background:linear-gradient(90deg,#ff5f45,#ff8a6b);animation:pulse .7s infinite}
@@ -187,7 +187,7 @@ body{
 
 /* counter + tray */
 .counter{
-  position:absolute;left:0;right:0;bottom:0;height:22%;
+  position:absolute;left:0;right:0;bottom:0;height:21%;
   background:linear-gradient(180deg,#3a2a1d 0%,#241812 22%,#170f0b 100%);
   border-top:2px solid rgba(201,150,63,.5);
   box-shadow:0 -18px 40px rgba(0,0,0,.6),inset 0 12px 30px rgba(255,181,69,.08);
