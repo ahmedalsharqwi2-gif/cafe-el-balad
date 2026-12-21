@@ -1,6 +1,8 @@
 # ElevenLabs voice lines (14 clips)
 
-Voice to use: **Mahmoud - Expressive Egyptian** (Voice Library, Egyptian Arabic male).
+Approved voice (Ahmed, Dec 21): **Mahmoud - Expressive Egyptian** — use it for every male line below.
+For the four female customers and the female reaction lines, pick any Egyptian Arabic
+female voice from the Voice Library (filter: Language Arabic, Accent Egyptian, Gender Female).
 For the female customers, pick an Egyptian Arabic female voice from the same library
 (filter Language: Arabic, accent: Egyptian) — e.g. one labelled "Egyptian" in the Female
 filter. Every line below is already in Egyptian colloquial Arabic; keep the punctuation.
