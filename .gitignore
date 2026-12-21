@@ -1,0 +1,8 @@
+node_modules/
+.wrangler/
+shots/
+shots_final.js
+test.js
+test2.js
+test_live.js
+package-lock.json
