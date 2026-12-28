@@ -1,84 +1,101 @@
 /* قهوة البلد — Cafe El Balad
-   A small Egyptian-dialect browser game: one shift, eight customers, build and serve. */
+   Egyptian coffee-kiosk game. v2: shifts, queue, composite orders, juice, tutorial, PWA. */
 
 const DRINKS = {
-  turki:   { ar:'قهوة تركي', en:'Turkish coffee', color:'#3a2118' },
-  sada:    { ar:'قهوة سادة', en:'Black coffee',   color:'#5b3320' },
-  nescafe: { ar:'نسكافيه',   en:'Nescafé',        color:'#a97c50' },
-  tea:     { ar:'شاي',       en:'Tea',            color:'#8f3b1e' },
-  yansoon: { ar:'ينسون',     en:'Anise tea',      color:'#c9a227' }
+  turki:   { ar:'قهوة تركي',   en:'Turkish coffee', color:'#3a2118' },
+  sada:    { ar:'قهوة سادة',   en:'Black coffee',   color:'#5b3320' },
+  nescafe: { ar:'نسكافيه',     en:'Nescafé',        color:'#a97c50' },
+  tea:     { ar:'شاي',         en:'Tea',            color:'#8f3b1e' },
+  yansoon: { ar:'ينسون',       en:'Anise tea',      color:'#c9a227' },
+  sahlab:  { ar:'سحلب',        en:'Sahlab',         color:'#efe0c4' },
+  erfa:    { ar:'قرفة',        en:'Cinnamon milk',  color:'#b06a2c' },
+  french:  { ar:'قهوة فرنساوي',en:'French coffee',  color:'#6d4526' },
+  fatla:   { ar:'شاي فتلة',    en:'Loose-leaf tea', color:'#a8451f' }
 };
 const SUGARS = {
-  mazboot: { ar:'مظبوط',       en:'Medium' },
-  zeyada:  { ar:'زيادة سكر',   en:'Extra sugar' },
-  nosugar: { ar:'من غير سكر',  en:'No sugar' }
+  mazboot: { ar:'مظبوط',      en:'Medium' },
+  zeyada:  { ar:'زيادة سكر',  en:'Extra sugar' },
+  nosugar: { ar:'من غير سكر', en:'No sugar' }
 };
 const EXTRAS = {
-  water: { ar:'مياه', en:'Water', icon:'💧' },
-  milk:  { ar:'لبن',  en:'Milk',  icon:'🥛' },
-  mint:  { ar:'نعناع',en:'Mint',  icon:'🌿' }
+  water: { ar:'مياه', en:'Water', icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c3.4 4.2 6 7.6 6 10.6A6 6 0 0 1 6 12.6C6 9.6 8.6 6.2 12 2z"/></svg>' },
+  milk:  { ar:'لبن',  en:'Milk',  icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6v3l2 3v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V8l2-3V2z"/></svg>' },
+  mint:  { ar:'نعناع',en:'Mint',  icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c4 2.4 6 5.6 6 9.6a6 6 0 0 1-12 0C6 7.6 8 4.4 12 2zm0 3.4c-2.6 1.8-4 4-4 6.2a4 4 0 0 0 8 0c0-2.2-1.4-4.4-4-6.2z"/></svg>' }
 };
 
+/* the eight regulars: shift one keeps their recorded voice lines */
 const CUSTOMERS = [
   { id:'ragab', nameAr:'عم رجب', nameEn:'Uncle Ragab', roleAr:'عامل بناء', roleEn:'Builder',
     look:{ skin:'#c98a5b', shirt:'#3f5f8a', head:'cap', cap:'#c9a227', beard:'stubble', build:'wide' },
-    order:{ drink:'turki', sugar:'mazboot', extras:[] },
+    order:{ items:[{drink:'turki',sugar:'mazboot'}], extras:[] },
     lineAr:'قهوة تركي مظبوط، لو سمحت.', lineEn:'Turkish coffee, medium, please.', voice:'m', audio:'c1' },
 
   { id:'amina', nameAr:'أمينة', nameEn:'Amina', roleAr:'طالبة', roleEn:'Student',
     look:{ skin:'#e0b48c', shirt:'#8e5f9e', head:'hijab', hijab:'#d1638a', build:'slim' },
-    order:{ drink:'tea', sugar:'zeyada', extras:['mint'] },
+    order:{ items:[{drink:'tea',sugar:'zeyada'}], extras:['mint'] },
     lineAr:'شاي بالنعناع زيادة سكر.', lineEn:'Tea with mint, extra sugar.', voice:'f', audio:'c2' },
 
   { id:'mahmoud', nameAr:'محمود', nameEn:'Mahmoud', roleAr:'سواق ميكروباص', roleEn:'Minibus driver',
     look:{ skin:'#b8794e', shirt:'#4a6b4a', head:'hair', hair:'#1d1512', beard:'full', build:'wide' },
-    order:{ drink:'nescafe', sugar:'nosugar', extras:['milk'] },
+    order:{ items:[{drink:'nescafe',sugar:'nosugar'}], extras:['milk'] },
     lineAr:'نسكافيه باللبن من غير سكر.', lineEn:'Nescafé with milk, no sugar.', voice:'m', audio:'c3' },
 
   { id:'zaynab', nameAr:'الحاجة زينب', nameEn:'Hagga Zaynab', roleAr:'جارتنا', roleEn:'Neighbour',
     look:{ skin:'#d9a877', shirt:'#6b4a7a', head:'hijab', hijab:'#f0e6d2', build:'slim' },
-    order:{ drink:'yansoon', sugar:'zeyada', extras:[] },
+    order:{ items:[{drink:'yansoon',sugar:'zeyada'}], extras:[] },
     lineAr:'ينسون سخن زيادة سكر.', lineEn:'Hot anise tea, extra sugar.', voice:'f', audio:'c4' },
 
   { id:'karim', nameAr:'كريم', nameEn:'Karim', roleAr:'شاب بسماعات', roleEn:'Headphones guy',
     look:{ skin:'#cf9160', shirt:'#c4552f', head:'hair', hair:'#241a14', beard:'none', build:'slim' },
-    order:{ drink:'sada', sugar:'mazboot', extras:['water'] },
+    order:{ items:[{drink:'sada',sugar:'mazboot'}], extras:['water'] },
     lineAr:'قهوة سادة مظبوط وواحد مياه.', lineEn:'Black coffee, medium, and a water.', voice:'m', audio:'c5' },
 
   { id:'salma', nameAr:'سلمى', nameEn:'Salma', roleAr:'مدرّسة', roleEn:'Teacher',
     look:{ skin:'#e6bd97', shirt:'#3d7f7a', head:'hair', hair:'#3b2418', build:'slim' },
-    order:{ drink:'turki', sugar:'nosugar', extras:[] },
+    order:{ items:[{drink:'turki',sugar:'nosugar'}], extras:[] },
     lineAr:'قهوة تركي من غير سكر.', lineEn:'Turkish coffee, no sugar.', voice:'f', audio:'c6' },
 
   { id:'saber', nameAr:'عم صابر', nameEn:'Uncle Saber', roleAr:'بواب العمارة', roleEn:'Doorman',
     look:{ skin:'#bd8155', shirt:'#5a5f6b', head:'cap', cap:'#2f3a45', beard:'stubble', build:'wide' },
-    order:{ drink:'tea', sugar:'mazboot', extras:['milk'] },
+    order:{ items:[{drink:'tea',sugar:'mazboot'}], extras:['milk'] },
     lineAr:'شاي باللبن مظبوط.', lineEn:'Tea with milk, medium.', voice:'m', audio:'c7' },
 
   { id:'noha', nameAr:'نهى', nameEn:'Noha', roleAr:'ممرضة بعد الوردية', roleEn:'Nurse off shift',
     look:{ skin:'#e8c39e', shirt:'#4c6fa8', head:'hijab', hijab:'#3f7d6b', build:'slim' },
-    order:{ drink:'nescafe', sugar:'mazboot', extras:['water'] },
+    order:{ items:[{drink:'nescafe',sugar:'mazboot'}], extras:['water'] },
     lineAr:'نسكافيه مظبوط وواحد مياه.', lineEn:'Nescafé, medium, and a water.', voice:'f', audio:'c8' }
 ];
 
-const SFX = {
-  click:'', correct:'', wrong:'', coin:'', bell:'', leave:''
-};
+let ORDERS = null;
 
 const state = {
   lang:'ar',
   sound:true,
   money:0, correct:0, streak:0, bestStreak:0,
+  shift:1, bestShift:1, bestMoney:0,
   index:0, queue:[], current:null,
-  drink:null, sugar:null, extras:new Set(),
-  patience:1, patienceMs:0, timer:null, raf:null,
-  busy:false, started:false
+  items:[{drink:null,sugar:null},{drink:null,sugar:null}],
+  activeItem:0, neededItems:1,
+  extras:new Set(),
+  patience:1, patienceMs:0, patienceMs0:26000,
+  timer:null, raf:null, changeTimer:null,
+  busy:false, started:false, tutorial:false
 };
 
 const $ = (s) => document.querySelector(s);
-const el = {};
+const tr = (k) => (T[state.lang] || T.ar)[k] || k;
+const L = (obj) => state.lang === 'en' ? obj.en : obj.ar;
 
-/* ---------- tiny audio engine (no files needed) ---------- */
+const T = {
+  ar:{ cash:'الفلوس', served:'الزباين', streak:'متتالية', drink:'الطلب', sugar:'السكر', extras:'معاه',
+       serve:'سلّم الطلب', serveHint:'اختار المشروب الأول', start:'ابدأ الوردية', again:'وردية تانية',
+       shift:'وردية', best:'أحسن وردية', queue:'مستنيين' },
+  en:{ cash:'Cash', served:'Served', streak:'Streak', drink:'Drink', sugar:'Sugar', extras:'With',
+       serve:'Serve order', serveHint:'Pick a drink first', start:'Start the shift', again:'One more shift',
+       shift:'Shift', best:'Best shift', queue:'Waiting' }
+};
+
+/* ---------- audio ---------- */
 let actx = null;
 function audioCtx(){
   if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ actx = null; } }
@@ -88,8 +105,7 @@ function tone(freq, dur, type='sine', gain=0.12, delay=0){
   if (!state.sound) return;
   const ctx = audioCtx(); if (!ctx) return;
   const t0 = ctx.currentTime + delay;
-  const osc = ctx.createOscillator();
-  const g = ctx.createGain();
+  const osc = ctx.createOscillator(); const g = ctx.createGain();
   osc.type = type; osc.frequency.setValueAtTime(freq, t0);
   g.gain.setValueAtTime(0, t0);
   g.gain.linearRampToValueAtTime(gain, t0 + 0.012);
@@ -97,9 +113,23 @@ function tone(freq, dur, type='sine', gain=0.12, delay=0){
   osc.connect(g).connect(ctx.destination);
   osc.start(t0); osc.stop(t0 + dur + 0.02);
 }
+function noiseBurst(dur=0.35, gain=0.05, freq=900){
+  if (!state.sound) return;
+  const ctx = audioCtx(); if (!ctx) return;
+  const n = ctx.createBufferSource();
+  const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+  n.buffer = buf;
+  const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = 0.8;
+  const g = ctx.createGain(); g.gain.value = gain;
+  n.connect(bp).connect(g).connect(ctx.destination); n.start();
+}
 function sfx(kind){
   switch(kind){
     case 'click': tone(520, 0.06, 'triangle', 0.06); break;
+    case 'pour': noiseBurst(0.5, 0.05, 1100); tone(300,0.4,'sine',0.03); break;
+    case 'clink': tone(1900,0.05,'square',0.03); tone(2600,0.04,'square',0.02,0.03); break;
     case 'correct': tone(660,0.12,'sine',0.10); tone(880,0.14,'sine',0.10,0.10); tone(1180,0.18,'sine',0.08,0.20); break;
     case 'coin': tone(1320,0.08,'square',0.05); tone(1760,0.10,'square',0.04,0.06); break;
     case 'wrong': tone(220,0.18,'sawtooth',0.09); tone(160,0.24,'sawtooth',0.08,0.12); break;
@@ -108,17 +138,29 @@ function sfx(kind){
   }
 }
 let voiceAudio = null;
-function playVoice(name){
-  if (!state.sound) return;
+function playClip(name){
+  if (!state.sound) return true;
   try {
-    if (voiceAudio) { voiceAudio.pause(); }
+    if (voiceAudio) voiceAudio.pause();
     voiceAudio = new Audio('audio/' + name + '.mp3');
     voiceAudio.volume = 0.95;
     voiceAudio.play().catch(()=>{});
+    return true;
+  } catch(e){ return false; }
+}
+function speak(text, clip){
+  if (clip && playClip(clip)) return;
+  if (!state.sound || !('speechSynthesis' in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ar-EG'; u.rate = 0.95; u.pitch = 1.05;
+    const v = (speechSynthesis.getVoices() || []).find(v => /ar/i.test(v.lang));
+    if (v) u.voice = v;
+    window.speechSynthesis.speak(u);
   } catch(e){}
 }
 
-/* ---------- avatars ---------- */
 function avatarSVG(look){
   const skin  = look.skin  || '#c98a5b';
   const shirt = look.shirt || '#3f5f8a';
@@ -179,29 +221,48 @@ function avatarSVG(look){
   </svg>`;
 }
 
-/* ---------- i18n ---------- */
-const T = {
-  ar:{ cash:'الفلوس', served:'الزباين', streak:'متتالية', drink:'الطلب', sugar:'السكر', extras:'معاه',
-       serve:'سلّم الطلب', serveHint:'اختار المشروب الأول', start:'ابدأ الوردية', again:'وردية تانية' },
-  en:{ cash:'Cash', served:'Served', streak:'Streak', drink:'Drink', sugar:'Sugar', extras:'With',
-       serve:'Serve order', serveHint:'Pick a drink first', start:'Start the shift', again:'One more shift' }
-};
-const tr = (k) => (T[state.lang] || T.ar)[k] || k;
-const L = (obj) => state.lang === 'en' ? obj.en : obj.ar;
 
-function applyLang(){
-  document.documentElement.lang = state.lang;
-  document.documentElement.dir = state.lang === 'en' ? 'ltr' : 'rtl';
-  document.querySelectorAll('[data-i18n]').forEach(n => { n.textContent = tr(n.dataset.i18n); });
-  $('#langBtn').textContent = state.lang === 'en' ? 'ع' : 'EN';
-  renderChips(); renderTray(); updateHud();
-  if (state.current) {
-    $('#bubbleAr').textContent = state.current.lineAr;
-    $('#bubbleEn').textContent = state.current.lineEn;
-    $('#nameTag').textContent = state.lang === 'en'
-      ? state.current.nameEn + ' · ' + state.current.roleEn
-      : state.current.nameAr + ' · ' + state.current.roleAr;
+
+/* ---------- order generation + text ---------- */
+function randOrder(shift){
+  const dk = Object.keys(DRINKS), sk = Object.keys(SUGARS), xk = Object.keys(EXTRAS);
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const count = shift >= 3 && Math.random() < 0.45 ? 2 : 1;
+  const items = [];
+  let guard = 0;
+  while (items.length < count && guard++ < 40){
+    const d = pick(dk), su = pick(sk);
+    if (!items.some(i => i.drink === d && i.sugar === su)) items.push({ drink:d, sugar:su });
   }
+  const extras = [];
+  if (Math.random() < 0.55) extras.push(pick(xk));
+  if (Math.random() < 0.18){ const e2 = pick(xk); if (!extras.includes(e2)) extras.push(e2); }
+  return { items, extras };
+}
+
+function orderTextAr(order){
+  const parts = order.items.map(it => DRINKS[it.drink].ar + ' ' + SUGARS[it.sugar].ar);
+  let s = parts.join(' و');
+  if (order.extras.includes('mint')) s += ' بالنعناع';
+  if (order.extras.includes('milk')) s += ' باللبن';
+  if (order.extras.includes('water')) s += ' وواحد مياه';
+  return s + '.';
+}
+function orderTextEn(order){
+  const parts = order.items.map(it => DRINKS[it.drink].en + ', ' + SUGARS[it.sugar].en.toLowerCase());
+  let s = parts.join(' and ');
+  if (order.extras.includes('mint')) s += ', with mint';
+  if (order.extras.includes('milk')) s += ', with milk';
+  if (order.extras.includes('water')) s += ', and a water';
+  return s + '.';
+}
+
+/* a recorded clip exists only for the eight signature lines */
+function clipFor(order){
+  const t = orderTextAr(order);
+  const hit = CUSTOMERS.find(c => c.lineAr === t && c.order);
+  if (hit) return hit.audio;
+  return null;
 }
 
 /* ---------- chips + tray ---------- */
@@ -209,26 +270,24 @@ function renderChips(){
   const dr = $('#drinkRow'); dr.innerHTML = '';
   Object.entries(DRINKS).forEach(([key, d]) => {
     const b = document.createElement('button');
-    b.className = 'chip' + (state.drink === key ? ' selected' : '');
+    b.className = 'chip' + (state.items[state.activeItem].drink === key ? ' selected' : '');
     b.innerHTML = `<span class="dot" style="background:${d.color};color:${d.color}"></span>${L(d)}`;
-    b.onclick = () => { state.drink = key; sfx('click'); renderChips(); renderTray(); syncServe(); };
+    b.onclick = () => { setItem({ drink:key }); };
     dr.appendChild(b);
   });
-
   const sr = $('#sugarRow'); sr.innerHTML = '';
   Object.entries(SUGARS).forEach(([key, s]) => {
     const b = document.createElement('button');
-    b.className = 'chip' + (state.sugar === key ? ' selected' : '');
+    b.className = 'chip' + (state.items[state.activeItem].sugar === key ? ' selected' : '');
     b.textContent = L(s);
-    b.onclick = () => { state.sugar = key; sfx('click'); renderChips(); syncServe(); };
+    b.onclick = () => { setItem({ sugar:key }); };
     sr.appendChild(b);
   });
-
   const er = $('#extraRow'); er.innerHTML = '';
   Object.entries(EXTRAS).forEach(([key, x]) => {
     const b = document.createElement('button');
     b.className = 'chip' + (state.extras.has(key) ? ' selected' : '');
-    b.innerHTML = `<span>${x.icon}</span>${L(x)}`;
+    b.innerHTML = `<span class="ico">${x.icon}</span>${L(x)}`;
     b.onclick = () => {
       state.extras.has(key) ? state.extras.delete(key) : state.extras.add(key);
       sfx('click'); renderChips(); renderTray();
@@ -237,24 +296,57 @@ function renderChips(){
   });
 }
 
+function setItem(patch){
+  const it = state.items[state.activeItem];
+  const before = it.drink;
+  Object.assign(it, patch);
+  if (patch.drink && patch.drink !== before){ sfx('pour'); pourCup(state.activeItem); }
+  else sfx('click');
+  renderChips(); renderTray(); syncServe();
+}
+
+function cupHTML(i, it){
+  const color = it.drink ? DRINKS[it.drink].color : 'transparent';
+  const badge = it.sugar ? L(SUGARS[it.sugar]) : '';
+  return `<div class="cup ${it.drink ? 'filled' : ''} ${i === state.activeItem && state.neededItems > 1 ? 'active-cup' : ''}" data-cup="${i}">
+    <svg viewBox="0 0 80 92" class="cup-svg">
+      <defs><clipPath id="cupClip${i}"><path d="M14 18 h52 l-6 58 a10 10 0 0 1 -10 8 h-20 a10 10 0 0 1 -10 -8 z"/></clipPath></defs>
+      <path class="cup-liquid" style="fill:${color}" d="M14 18 h52 l-6 58 a10 10 0 0 1 -10 8 h-20 a10 10 0 0 1 -10 -8 z" clip-path="url(#cupClip${i})"/>
+      <path class="cup-glass" d="M14 18 h52 l-6 58 a10 10 0 0 1 -10 8 h-20 a10 10 0 0 1 -10 -8 z"/>
+      <ellipse class="cup-rim" cx="40" cy="18" rx="26" ry="7"/>
+      <g class="steam"><path d="M30 12 q6 -8 0 -14"/><path d="M40 10 q6 -8 0 -14"/><path d="M50 12 q6 -8 0 -14"/></g>
+    </svg>
+    <div class="cup-badge ${badge ? 'show' : ''}">${badge}</div>
+    ${state.neededItems > 1 ? `<div class="cup-label">${i + 1}</div>` : ''}
+  </div>`;
+}
+
 function renderTray(){
-  const cup = $('#cup'), badge = $('#cupBadge'), extrasBox = $('#trayExtras');
-  if (state.drink){
-    cup.classList.add('filled');
-    cup.style.setProperty('--liquid', DRINKS[state.drink].color);
-  } else {
-    cup.classList.remove('filled');
-  }
-  const b = [];
-  if (state.sugar) b.push(L(SUGARS[state.sugar]));
-  badge.textContent = b.join(' · ');
-  badge.classList.toggle('show', b.length > 0);
-  extrasBox.innerHTML = '';
+  const tray = $('#tray');
+  const n = state.neededItems;
+  let html = '<div class="tray-plate"></div><div class="cups">';
+  for (let i = 0; i < n; i++) html += cupHTML(i, state.items[i]);
+  html += '</div><div class="tray-extras" id="trayExtras"></div>';
+  tray.innerHTML = html;
+  tray.querySelectorAll('[data-cup]').forEach(el => {
+    el.onclick = () => { state.activeItem = Number(el.dataset.cup); sfx('click'); renderChips(); renderTray(); };
+  });
+  const box = $('#trayExtras');
   state.extras.forEach(k => {
     const d = document.createElement('div');
-    d.className = 'extra-chip'; d.textContent = EXTRAS[k].icon;
-    d.title = L(EXTRAS[k]);
-    extrasBox.appendChild(d);
+    d.className = 'extra-chip'; d.innerHTML = EXTRAS[k].icon; d.title = L(EXTRAS[k]);
+    box.appendChild(d);
+  });
+}
+
+function pourCup(i){
+  const el = document.querySelector(`[data-cup="${i}"] .cup-liquid`);
+  if (!el) return;
+  el.style.transition = 'none';
+  el.style.transform = 'scaleY(0)'; el.style.transformOrigin = '50% 100%';
+  requestAnimationFrame(() => {
+    el.style.transition = 'transform .55s cubic-bezier(.2,.8,.3,1)';
+    el.style.transform = 'scaleY(1)';
   });
 }
 
@@ -263,18 +355,66 @@ function updateHud(){
   $('#served').textContent = state.correct + '/' + CUSTOMERS.length;
   $('#streak').textContent = state.streak;
   $('#streakBox').classList.toggle('hot', state.streak >= 3);
+  const sh = $('#shiftVal'); if (sh) sh.textContent = state.shift;
 }
 
 function syncServe(){
   const btn = $('#serveBtn');
-  const ready = !!state.drink && !!state.sugar;
+  const it = state.items[0];
+  let ready = !!it.drink && !!it.sugar;
+  for (let i = 1; i < state.neededItems; i++) ready = ready && !!state.items[i].drink && !!state.items[i].sugar;
   btn.disabled = !ready || state.busy;
   $('#serveHint').textContent = ready ? '' : tr('serveHint');
   $('#serveHint').style.display = ready ? 'none' : '';
 }
 
+/* ---------- language ---------- */
+function applyLang(){
+  document.documentElement.lang = state.lang;
+  document.documentElement.dir = state.lang === 'en' ? 'ltr' : 'rtl';
+  document.querySelectorAll('[data-i18n]').forEach(n => { n.textContent = tr(n.dataset.i18n); });
+  $('#langBtn').textContent = state.lang === 'en' ? 'ع' : 'EN';
+  renderChips(); renderTray(); updateHud(); renderQueue();
+  if (state.current){
+    $('#bubbleAr').textContent = state.current.lineAr;
+    $('#bubbleEn').textContent = state.current.lineEn;
+    $('#nameTag').textContent = state.lang === 'en'
+      ? state.current.nameEn + ' · ' + state.current.roleEn
+      : state.current.nameAr + ' · ' + state.current.roleAr;
+  }
+}
+
+/* ---------- queue strip ---------- */
+function ensureQueueStrip(){
+  if ($('#queueStrip')) return;
+  const strip = document.createElement('div');
+  strip.id = 'queueStrip'; strip.className = 'queue-strip';
+  $('#customerZone').appendChild(strip);
+}
+
+function renderQueue(){
+  ensureQueueStrip();
+  const strip = $('#queueStrip');
+  const rest = state.queue.slice(state.index + 1, state.index + 3);
+  strip.innerHTML = '';
+  if (!rest.length || state.shift < 2) { strip.classList.remove('show'); return; }
+  strip.classList.add('show');
+  const lbl = document.createElement('span');
+  lbl.className = 'queue-label'; lbl.textContent = tr('queue');
+  strip.appendChild(lbl);
+  rest.forEach(c => {
+    const d = document.createElement('div');
+    d.className = 'queue-dot';
+    d.textContent = c.nameAr.slice(0, 2);
+    d.title = c.nameAr;
+    strip.appendChild(d);
+  });
+}
+
 /* ---------- flow ---------- */
-const PATIENCE_MS = 26000;
+function patienceForShift(shift){
+  return Math.max(13000, 26000 - (shift - 1) * 3000);
+}
 
 function shuffle(a){
   const r = a.slice();
@@ -282,12 +422,16 @@ function shuffle(a){
   return r;
 }
 
-function startShift(){
+function startShift(next){
+  if (next) state.shift += 1;
+  try { localStorage.setItem('cafe_shift', String(state.shift)); } catch(e){}
   state.money = 0; state.correct = 0; state.streak = 0; state.bestStreak = 0;
   state.index = 0; state.queue = shuffle(CUSTOMERS);
   state.started = true; state.busy = false;
+  state.patienceMs0 = patienceForShift(state.shift);
   $('#startScreen').classList.remove('show');
   $('#endScreen').classList.remove('show');
+  $('#shiftVal').textContent = state.shift;
   updateHud();
   sfx('bell');
   nextCustomer();
@@ -297,38 +441,78 @@ function nextCustomer(){
   if (state.index >= state.queue.length) return endShift();
   const c = state.queue[state.index];
   state.current = c;
-  state.drink = null; state.sugar = null; state.extras = new Set();
-  renderChips(); renderTray(); syncServe();
+  let order = null, clip = null, textAr = null;
+  const pool = ORDERS && ORDERS.customers && ORDERS.customers[c.id];
+  if (pool && pool.length){
+    const pick = pool[state.shift === 1 ? 0 : Math.floor(Math.random() * pool.length)];
+    order = pick.order; clip = pick.audio; textAr = pick.lineAr;
+  } else if (state.shift === 1 && c.order){
+    order = c.order;
+  } else {
+    order = randOrder(state.shift);
+  }
+  state.currentOrder = order;
+  c.lineAr = textAr || orderTextAr(order);
+  c.lineEn = orderTextEn(order);
+
+  state.neededItems = order.items.length;
+  state.items = order.items.map(i => ({ drink:null, sugar:null }));
+  state.activeItem = 0;
+  state.extras = new Set();
+  renderChips(); renderTray(); syncServe(); renderQueue();
 
   const wrap = $('#avatarWrap'), av = $('#avatar');
   const bubble = $('#bubble');
   bubble.classList.remove('show');
   $('#nameTag').classList.remove('show');
   $('#patience').classList.remove('show');
+  if (state.changeTimer) { clearTimeout(state.changeTimer); state.changeTimer = null; }
 
   av.innerHTML = avatarSVG(c.look);
   av.classList.remove('talking','happy','angry');
-  wrap.classList.remove('in');
-  void wrap.offsetWidth;
-  wrap.classList.add('in');
-
+  wrap.classList.remove('in'); void wrap.offsetWidth; wrap.classList.add('in');
   $('#nameTag').textContent = state.lang === 'en' ? c.nameEn + ' · ' + c.roleEn : c.nameAr + ' · ' + c.roleAr;
 
   setTimeout(() => {
     $('#nameTag').classList.add('show');
-    playVoice(c.audio);
+    speak(c.lineAr, clip);
     av.classList.add('talking');
     setTimeout(() => av.classList.remove('talking'), 2600);
   }, 320);
 
-  // Arabic bubble appears after 2.5s, with the English line under it
   setTimeout(() => {
     if (state.current !== c) return;
     $('#bubbleAr').textContent = c.lineAr;
     $('#bubbleEn').textContent = c.lineEn;
     bubble.classList.add('show');
     startPatience();
+    maybeChangeOrder(c);
   }, 2500);
+}
+
+/* from shift three, one customer per shift changes their mind mid-order */
+function maybeChangeOrder(c){
+  const isChanger = state.shift >= 3 && (state.index === 3 || (state.index === 5 && state.shift >= 4));
+  if (!isChanger) return;
+  state.changeTimer = setTimeout(() => {
+    if (state.current !== c || state.busy) return;
+    const o = state.currentOrder;
+    const which = Math.random() < 0.5 ? 'sugar' : 'extras';
+    if (which === 'sugar'){
+      const keys = Object.keys(SUGARS);
+      const it = o.items[0];
+      it.sugar = keys[(keys.indexOf(it.sugar) + 1) % keys.length];
+    } else {
+      const keys = Object.keys(EXTRAS);
+      o.extras = [keys[Math.floor(Math.random() * keys.length)]];
+    }
+    c.lineAr = orderTextAr(o); c.lineEn = orderTextEn(o);
+    $('#bubbleAr').textContent = c.lineAr;
+    $('#bubbleEn').textContent = c.lineEn;
+    toast(state.lang === 'en' ? 'They changed the order!' : 'غيّر طلبه!', 'bad');
+    sfx('bell');
+    speak(c.lineAr, null);
+  }, Math.round(state.patienceMs0 * 0.45));
 }
 
 function startPatience(){
@@ -338,7 +522,7 @@ function startPatience(){
   const bar = $('#patience'), fill = $('#patienceFill');
   bar.classList.add('show');
   const tick = (now) => {
-    const left = 1 - (now - state.patienceMs) / PATIENCE_MS;
+    const left = 1 - (now - state.patienceMs) / state.patienceMs0;
     state.patience = Math.max(0, left);
     fill.style.width = (state.patience * 100).toFixed(1) + '%';
     fill.classList.toggle('warn', state.patience <= 0.55 && state.patience > 0.28);
@@ -362,6 +546,23 @@ function floatText(text, x, y, color){
   layer.appendChild(d);
   setTimeout(() => d.remove(), 1200);
 }
+function flyCoins(n){
+  const layer = $('#floatLayer');
+  const target = $('#money').getBoundingClientRect();
+  for (let i = 0; i < n; i++){
+    const c = document.createElement('div');
+    c.className = 'coin';
+    const tray = $('#tray').getBoundingClientRect();
+    c.style.left = (tray.left + tray.width / 2 - 8 + (Math.random() * 40 - 20)) + 'px';
+    c.style.top = (tray.top + 10) + 'px';
+    layer.appendChild(c);
+    requestAnimationFrame(() => {
+      c.style.transform = `translate(${target.left - tray.left - 20}px, ${target.top - tray.top - 20}px) scale(.6)`;
+      c.style.opacity = '0';
+    });
+    setTimeout(() => c.remove(), 900);
+  }
+}
 function toast(text, kind){
   const layer = $('#floatLayer');
   const d = document.createElement('div');
@@ -372,49 +573,54 @@ function toast(text, kind){
 }
 
 function isCorrect(){
-  const c = state.current; if (!c) return false;
-  const want = new Set(c.order.extras);
-  const have = state.extras;
-  if (state.drink !== c.order.drink) return false;
-  if (state.sugar !== c.order.sugar) return false;
+  const o = state.currentOrder; if (!o) return false;
+  if (state.neededItems !== o.items.length) return false;
+  for (let i = 0; i < o.items.length; i++){
+    if (state.items[i].drink !== o.items[i].drink) return false;
+    if (state.items[i].sugar !== o.items[i].sugar) return false;
+  }
+  const want = new Set(o.extras), have = state.extras;
   if (want.size !== have.size) return false;
   for (const k of want) if (!have.has(k)) return false;
   return true;
 }
 
 function serve(){
-  if (state.busy || !state.current || !state.drink || !state.sugar) return;
+  if (state.busy || !state.current) return;
+  const it = state.items[0];
+  if (!it.drink || !it.sugar) return;
   state.busy = true; syncServe();
   const av = $('#avatar');
-  const cup = $('#cup');
   const c = state.current;
+  sfx('clink');
 
   if (isCorrect()){
     const speed = Math.round(state.patience * 8);
     state.streak += 1;
     state.bestStreak = Math.max(state.bestStreak, state.streak);
     const streakBonus = state.streak >= 3 ? Math.min(6, state.streak) : 0;
-    const gain = 10 + speed + streakBonus;
+    const multi = state.neededItems > 1 ? 6 : 0;
+    const gain = 10 + speed + streakBonus + multi;
     state.money += gain; state.correct += 1;
     stopPatience();
     $('#patience').classList.remove('show');
     sfx('correct'); setTimeout(() => sfx('coin'), 120);
     av.classList.add('happy');
-    cup.classList.add('filled');
-    const rect = cup.getBoundingClientRect();
+    const rect = $('#tray').getBoundingClientRect();
     floatText('+' + gain + ' ج', rect.left + rect.width / 2 - 20, rect.top - 10);
+    flyCoins(3);
     toast(state.streak >= 3 ? 'متتالية ×' + state.streak + '!' : (state.lang === 'en' ? 'Served!' : 'تسلم إيدك!'), 'good');
-    playVoice('thanks_' + c.voice);
+    speak(state.lang === 'en' ? 'Thanks, boss.' : 'تسلم إيدك يا معلم.', 'thanks_' + c.voice);
     updateHud();
     setTimeout(() => { av.classList.remove('happy'); leaveCustomer(); }, 1100);
   } else {
     state.streak = 0;
     state.patience = Math.max(0.12, state.patience - 0.18);
-    state.patienceMs = performance.now() - (1 - state.patience) * PATIENCE_MS;
+    state.patienceMs = performance.now() - (1 - state.patience) * state.patienceMs0;
     sfx('wrong');
     av.classList.add('angry');
     toast(state.lang === 'en' ? 'That is not my order!' : 'ده مش طلبي!', 'bad');
-    playVoice('angry_' + c.voice);
+    speak(state.lang === 'en' ? 'That is not my order!' : 'ده مش طلبي!', 'angry_' + c.voice);
     updateHud();
     setTimeout(() => av.classList.remove('angry'), 600);
     state.busy = false; syncServe();
@@ -438,7 +644,7 @@ function timeoutCustomer(){
   state.busy = true; syncServe();
   sfx('leave');
   toast(state.lang === 'en' ? 'They gave up and left' : 'الزبون زهق ومشي', 'bad');
-  playVoice('leave_' + c.voice);
+  speak(state.lang === 'en' ? 'I am off.' : 'أنا ماشي.', 'leave_' + c.voice);
   const av = $('#avatar'); av.classList.add('angry');
   $('#patience').classList.remove('show');
   setTimeout(() => { av.classList.remove('angry'); leaveCustomer(); }, 1000);
@@ -447,29 +653,64 @@ function timeoutCustomer(){
 function endShift(){
   state.started = false;
   stopPatience();
-  const maxMoney = CUSTOMERS.length * 18;
+  if (state.changeTimer) clearTimeout(state.changeTimer);
+  const maxMoney = CUSTOMERS.length * 20;
   const ratio = state.money / maxMoney;
   let stars = 1;
   if (ratio >= 0.92) stars = 5; else if (ratio >= 0.76) stars = 4; else if (ratio >= 0.56) stars = 3; else if (ratio >= 0.32) stars = 2;
+
+  let best = state.bestMoney;
+  try {
+    best = Number(localStorage.getItem('cafe_best_money') || 0);
+    if (state.money > best){ best = state.money; localStorage.setItem('cafe_best_money', String(best)); }
+    const bs = Number(localStorage.getItem('cafe_best_shift') || 1);
+    if (state.shift > bs) localStorage.setItem('cafe_best_shift', String(state.shift));
+    state.bestMoney = best;
+  } catch(e){}
+
   $('#starsResult').innerHTML = '★★★★★'.split('').map((s, i) =>
     `<span class="${i < stars ? '' : 'dim'}">★</span>`).join('');
   $('#endMoney').textContent = state.money;
   $('#endCorrect').textContent = state.correct;
   $('#endStreak').textContent = state.bestStreak;
-  const titles = ['الكشك لسه محتاجك', 'مش وحش، جرّب تاني', 'وردية معقولة', 'إيدك حلوة يا معلم', 'معلم الكشك!'];
-  const lines = [
-    'الزبون اللي بعدك مستنيك على الناصية.',
-    'الطلبات بتيجي أسرع في الوردية اللي بعدها.',
-    'كده تمام — الوردية الجاية هتبقى أسهل.',
-    'الناس بدأت تعرف اسمك يا معلم.',
-    'الكشك كله بيتكلم عنك. وردية تانية؟'
-  ];
-  $('#endTitle').textContent = state.lang === 'en' ? 'Shift over' : 'خلصت الوردية';
-  $('#endLine').textContent = state.lang === 'en' ? 'Eight customers, one shift. Ready for another?' : lines[stars - 1];
-  $('#endHint').textContent = state.lang === 'en' ? 'The next customer is already waiting at the corner.' : 'الزبون اللي بعدك مستنيك على الناصية.';
-  $('#againBtn').textContent = tr('again');
+  const isRecord = state.money >= best && state.money > 0;
+  const lines = ['الكشك لسه محتاجك', 'مش وحش، جرّب تاني', 'وردية معقولة', 'إيدك حلوة يا معلم', 'معلم الكشك!'];
+  $('#endTitle').textContent = isRecord
+    ? (state.lang === 'en' ? 'New best shift' : 'أحسن وردية لحد دلوقتي')
+    : (state.lang === 'en' ? 'Shift over' : 'خلصت الوردية');
+  $('#endLine').textContent = state.lang === 'en'
+    ? 'Best so far: ' + best + ' EGP. Ready for another?'
+    : lines[stars - 1] + ' — أحسن وردية: ' + best + ' ج.م';
+  $('#endHint').textContent = state.lang === 'en'
+    ? 'Next shift: shorter patience, more waiting customers.'
+    : 'الوردية الجاية: صبر أقصر وزباين مستنيين.';
+  $('#againBtn').textContent = (state.lang === 'en' ? 'Shift ' : 'وردية ') + (state.shift + 1);
   $('#endScreen').classList.add('show');
   sfx('bell');
+}
+
+/* ---------- tutorial ---------- */
+function buildTutorial(){
+  const steps = [
+    { t:'١ · اسمع الطلب', d:'الزبون بيقول طلبه بصوته، وبعد ٢٫٥ ثانية تظهر الفقاعة العربي وتحتها الترجمة الإنجليزي.' },
+    { t:'٢ · ركّب الطلب', d:'اختار المشروب، السكر، وأي حاجة معاه. لو الزبون طالب صنفين، دوس على الكوب التاني وكمّل.' },
+    { t:'٣ · سلّم قبل ما يزهق', d:'دوس «سلّم الطلب». الغلط بيقلل صبر الزبون، ولو الصبر خلص بيمشي.' }
+  ];
+  let i = 0;
+  const box = $('#tutorialBox');
+  const paint = () => {
+    box.innerHTML = `<div class="tut-step">${i + 1} / ${steps.length}</div>
+      <h3>${steps[i].t}</h3><p>${steps[i].d}</p>
+      <div class="tut-dots">${steps.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>
+      <button class="primary" id="tutNext">${i === steps.length - 1 ? 'يلا نبدأ' : 'التالي'}</button>`;
+    $('#tutNext').onclick = () => {
+      sfx('click');
+      if (i === steps.length - 1){ $('#tutorial').classList.remove('show'); startShift(false); }
+      else { i++; paint(); }
+    };
+  };
+  paint();
+  $('#tutorial').classList.add('show');
 }
 
 /* ---------- boot ---------- */
@@ -489,25 +730,34 @@ function makeStars(){
 
 function init(){
   makeStars();
+  fetch('orders.json').then(r => r.ok ? r.json() : null).then(d => { ORDERS = d; }).catch(()=>{});
+  try {
+    state.shift = Math.max(1, Number(localStorage.getItem('cafe_shift') || 1));
+    state.bestMoney = Number(localStorage.getItem('cafe_best_money') || 0);
+  } catch(e){}
+  $('#shiftVal').textContent = state.shift;
   renderChips(); renderTray(); updateHud(); syncServe();
-  $('#startBtn').onclick = () => { audioCtx(); startShift(); };
-  $('#againBtn').onclick = () => { startShift(); };
+  $('#startBtn').onclick = () => { audioCtx(); buildTutorial(); };
+  $('#againBtn').onclick = () => { startShift(true); };
   $('#serveBtn').onclick = serve;
   $('#langBtn').onclick = () => { state.lang = state.lang === 'ar' ? 'en' : 'ar'; sfx('click'); applyLang(); };
   $('#soundBtn').onclick = () => {
     state.sound = !state.sound;
-    $('#soundBtn').textContent = state.sound ? '🔊' : '🔇';
     $('#soundBtn').classList.toggle('off', !state.sound);
-    if (!state.sound && voiceAudio) voiceAudio.pause();
+    if (!state.sound){ if (voiceAudio) voiceAudio.pause(); if ('speechSynthesis' in window) speechSynthesis.cancel(); }
   };
   document.addEventListener('keydown', (e) => {
     const keys = Object.keys(DRINKS);
     const n = parseInt(e.key, 10);
-    if (n >= 1 && n <= keys.length){ state.drink = keys[n - 1]; sfx('click'); renderChips(); renderTray(); syncServe(); }
+    if (n >= 1 && n <= 9 && keys[n - 1]){ setItem({ drink: keys[n - 1] }); }
+    if (e.key === 'Tab' && state.neededItems > 1){ e.preventDefault(); state.activeItem = (state.activeItem + 1) % state.neededItems; renderChips(); renderTray(); }
     if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); if (!$('#serveBtn').disabled) serve(); }
   });
+  if ('serviceWorker' in navigator){
+    navigator.serviceWorker.register('/sw.js').catch(()=>{});
+  }
 }
-window.__cafe = { state, DRINKS, SUGARS, EXTRAS, serve, startShift, endShift };
+window.__cafe = { state, DRINKS, SUGARS, EXTRAS, serve, startShift, endShift, randOrder };
 document.addEventListener('DOMContentLoaded', init);
 
 

@@ -1,0 +1,302 @@
+{
+ "customers": {
+  "ragab": [
+   {
+    "order": {
+     "items": [
+      {
+       "drink": "turki",
+       "sugar": "mazboot"
+      }
+     ],
+     "extras": []
+    },
+    "lineAr": "قهوة تركي مظبوط.",
+    "audio": "ragab1"
+   },
+   {
+    "order": {
+     "items": [
+      {
+       "drink": "turki",
+       "sugar": "mazboot"
+      },
+      {
+       "drink": "tea",
+       "sugar": "zeyada"
+      }
+     ],
+     "extras": []
+    },
+    "lineAr": "قهوة تركي مظبوط وشاي زيادة سكر.",
+    "audio": "ragab2"
+   }
+  ],
+  "amina": [
+   {
+    "order": {
+     "items": [
+      {
+       "drink": "tea",
+       "sugar": "zeyada"
+      }
+     ],
+     "extras": [
+      "mint"
+     ]
+    },
+    "lineAr": "شاي زيادة سكر بالنعناع.",
+    "audio": "amina1"
+   },
+   {
+    "order": {
+     "items": [
+      {
+       "drink": "sahlab",
+       "sugar": "mazboot"
+      },
+      {
+       "drink": "tea",
+       "sugar": "nosugar"
+      }
+     ],
+     "extras": []
+    },
+    "lineAr": "سحلب مظبوط وشاي من غير سكر.",
+    "audio": "amina2"
+   }
+  ],
+  "mahmoud": [
+   {
+    "order": {
+     "items": [
+      {
+       "drink": "nescafe",
+       "sugar": "nosugar"
+      }
+     ],
+     "extras": [
+      "milk"
+     ]
+    },
+    "lineAr": "نسكافيه من غير سكر باللبن.",
+    "audio": "mahmoud1"
+   },
+   {
+    "order": {
+     "items": [
+      {
+       "drink": "french",
+       "sugar": "mazboot"
+      },
+      {
+       "drink": "sada",
+       "sugar": "nosugar"
+      }
+     ],
+     "extras": [
+      "water"
+     ]
+    },
+    "lineAr": "قهوة فرنساوي مظبوط وقهوة سادة من غير سكر وواحد مياه.",
+    "audio": "mahmoud2"
+   }
+  ],
+  "zaynab": [
+   {
+    "order": {
+     "items": [
+      {
+       "drink": "yansoon",
+       "sugar": "zeyada"
+      }
+     ],
+     "extras": []
+    },
+    "lineAr": "ينسون زيادة سكر.",
+    "audio": "zaynab1"
+   },
+   {
+    "order": {
+     "items": [
+      {
+       "drink": "erfa",
+       "sugar": "mazboot"
+      },
+      {
+       "drink": "yansoon",
+       "sugar": "nosugar"
+      }
+     ],
+     "extras": [
+      "milk"
+     ]
+    },
+    "lineAr": "قرفة مظبوط وينسون من غير سكر باللبن.",
+    "audio": "zaynab2"
+   }
+  ],
+  "karim": [
+   {
+    "order": {
+     "items": [
+      {
+       "drink": "sada",
+       "sugar": "mazboot"
+      }
+     ],
+     "extras": [
+      "water"
+     ]
+    },
+    "lineAr": "قهوة سادة مظبوط وواحد مياه.",
+    "audio": "karim1"
+   },
+   {
+    "order": {
+     "items": [
+      {
+       "drink": "fatla",
+       "sugar": "zeyada"
+      },
+      {
+       "drink": "sada",
+       "sugar": "nosugar"
+      }
+     ],
+     "extras": []
+    },
+    "lineAr": "شاي فتلة زيادة سكر وقهوة سادة من غير سكر.",
+    "audio": "karim2"
+   }
+  ],
+  "salma": [
+   {
+    "order": {
+     "items": [
+      {
+       "drink": "turki",
+       "sugar": "nosugar"
+      }
+     ],
+     "extras": []
+    },
+    "lineAr": "قهوة تركي من غير سكر.",
+    "audio": "salma1"
+   },
+   {
+    "order": {
+     "items": [
+      {
+       "drink": "sahlab",
+       "sugar": "zeyada"
+      },
+      {
+       "drink": "tea",
+       "sugar": "mazboot"
+      }
+     ],
+     "extras": []
+    },
+    "lineAr": "سحلب زيادة سكر وشاي مظبوط.",
+    "audio": "salma2"
+   }
+  ],
+  "saber": [
+   {
+    "order": {
+     "items": [
+      {
+       "drink": "tea",
+       "sugar": "mazboot"
+      }
+     ],
+     "extras": [
+      "milk"
+     ]
+    },
+    "lineAr": "شاي مظبوط باللبن.",
+    "audio": "saber1"
+   },
+   {
+    "order": {
+     "items": [
+      {
+       "drink": "erfa",
+       "sugar": "zeyada"
+      },
+      {
+       "drink": "fatla",
+       "sugar": "mazboot"
+      }
+     ],
+     "extras": []
+    },
+    "lineAr": "قرفة زيادة سكر وشاي فتلة مظبوط.",
+    "audio": "saber2"
+   }
+  ],
+  "noha": [
+   {
+    "order": {
+     "items": [
+      {
+       "drink": "nescafe",
+       "sugar": "mazboot"
+      }
+     ],
+     "extras": [
+      "water"
+     ]
+    },
+    "lineAr": "نسكافيه مظبوط وواحد مياه.",
+    "audio": "noha1"
+   },
+   {
+    "order": {
+     "items": [
+      {
+       "drink": "french",
+       "sugar": "nosugar"
+      },
+      {
+       "drink": "tea",
+       "sugar": "mazboot"
+      }
+     ],
+     "extras": [
+      "milk"
+     ]
+    },
+    "lineAr": "قهوة فرنساوي من غير سكر وشاي مظبوط باللبن.",
+    "audio": "noha2"
+   }
+  ]
+ },
+ "reactions": {
+  "thanks_m": {
+   "lineAr": "تسلم إيدك يا معلم.",
+   "audio": "thanks_m"
+  },
+  "thanks_f": {
+   "lineAr": "تسلم إيدك يا معلم.",
+   "audio": "thanks_f"
+  },
+  "angry_m": {
+   "lineAr": "يا عم ده مش طلبي!",
+   "audio": "angry_m"
+  },
+  "angry_f": {
+   "lineAr": "ده مش طلبي خالص!",
+   "audio": "angry_f"
+  },
+  "leave_m": {
+   "lineAr": "أنا مش فاضي أستنى، أنا ماشي.",
+   "audio": "leave_m"
+  },
+  "leave_f": {
+   "lineAr": "خلاص أنا ماشية.",
+   "audio": "leave_f"
+  }
+ }
+}

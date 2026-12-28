@@ -70,7 +70,8 @@ body{
   font-weight:700;font-size:12px;cursor:pointer;transition:.15s;
 }
 .icon-btn:active{transform:scale(.94)}
-.icon-btn.off{opacity:.4}
+.icon-btn.off{opacity:.45}
+.icon-btn.off .wave{display:none}
 
 /* ---------- Stage ---------- */
 .stage{position:relative;overflow:hidden;isolation:isolate}
@@ -261,6 +262,14 @@ body{
   white-space:nowrap;
 }
 .chip:active{transform:scale(.95)}
+.ico{display:inline-flex;align-items:center;justify-content:center}
+.ico svg{width:14px;height:14px;display:block;fill:currentColor;stroke:none}
+.chip .ico{color:rgba(247,236,217,.75)}
+.chip.selected .ico{color:var(--amber-soft)}
+.extra-chip svg{width:17px;height:17px;fill:rgba(247,236,217,.8)}
+.logo-badge svg{width:40px;height:40px;fill:var(--amber);stroke:var(--amber)}
+.icon-btn svg{width:16px;height:16px;fill:currentColor;margin:auto}
+.icon-btn{display:grid;place-items:center}
 .chip .dot{width:9px;height:9px;border-radius:50%;box-shadow:0 0 6px currentColor}
 .chip.selected{
   background:linear-gradient(180deg,rgba(255,181,69,.28),rgba(255,181,69,.14));
@@ -340,3 +349,38 @@ body{
   .pad{padding:14px 20px}
   .chip{font-size:14px;padding:9px 15px}
 }
+
+/* ---------- v2: cups, queue, coins, tutorial ---------- */
+.cups{display:flex;gap:16px;align-items:flex-end}
+.cup{position:relative;cursor:pointer}
+.cup.active-cup{filter:drop-shadow(0 0 8px rgba(255,181,69,.75))}
+.cup.active-cup .cup-glass{stroke:var(--amber)}
+.cup-label{
+  position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);
+  font-size:10px;font-weight:900;color:#2a1a08;background:var(--amber);
+  border-radius:99px;padding:0 7px;
+}
+.queue-strip{
+  position:absolute;top:2px;left:50%;transform:translateX(-50%);
+  display:none;align-items:center;gap:6px;
+  padding:4px 10px;border-radius:99px;background:rgba(0,0,0,.55);
+  border:1px solid rgba(255,255,255,.12);font-size:10px;color:rgba(247,236,217,.75);
+}
+.queue-strip.show{display:flex}
+.queue-dot{
+  width:24px;height:24px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(255,181,69,.18);border:1px solid rgba(255,181,69,.45);
+  color:var(--amber-soft);font-size:9px;font-weight:900;
+}
+.coin{
+  position:absolute;width:16px;height:16px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#ffe9a8,#f0a42c);
+  box-shadow:0 0 10px rgba(240,164,44,.6);
+  transition:transform .8s cubic-bezier(.3,.8,.3,1),opacity .8s;
+}
+.tut-step{font-size:10px;letter-spacing:2px;color:rgba(247,236,217,.45);margin-bottom:6px}
+#tutorialBox h3{margin:4px 0 8px;font-size:19px;color:var(--amber-soft)}
+#tutorialBox p{margin:0 0 14px;font-size:13px;line-height:1.7;color:rgba(247,236,217,.8)}
+.tut-dots{display:flex;gap:6px;justify-content:center;margin-bottom:14px}
+.tut-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.2)}
+.tut-dots i.on{background:var(--amber)}

@@ -6,6 +6,9 @@
 <meta name="theme-color" content="#12100f">
 <title>قهوة البلد — Cafe El Balad</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%23231811%27/%3E%3Cpath d=%27M18 24h22v16a10 10 0 0 1-10 10h-2a10 10 0 0 1-10-10z%27 fill=%27%23ffb545%27/%3E%3Cpath d=%27M42 27h5a6 6 0 0 1 0 12h-5%27 fill=%27none%27 stroke=%27%23ffb545%27 stroke-width=%274%27/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -20,11 +23,12 @@
     <div class="stats">
       <div class="stat"><span class="stat-label" data-i18n="cash">الفلوس</span><span class="stat-value" id="money">0</span><span class="unit">ج.م</span></div>
       <div class="stat"><span class="stat-label" data-i18n="served">الزباين</span><span class="stat-value" id="served">0/8</span></div>
+      <div class="stat"><span class="stat-label" data-i18n="shift">وردية</span><span class="stat-value" id="shiftVal">1</span></div>
       <div class="stat streak" id="streakBox"><span class="stat-label" data-i18n="streak">متتالية</span><span class="stat-value" id="streak">0</span></div>
     </div>
     <div class="hud-buttons">
       <button class="icon-btn" id="langBtn" title="Language">EN</button>
-      <button class="icon-btn" id="soundBtn" title="Sound">🔊</button>
+      <button class="icon-btn" id="soundBtn" title="Sound" aria-label="Sound"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     </div>
   </header>
 
@@ -70,22 +74,7 @@
     </div>
 
     <div class="counter">
-      <div class="tray" id="tray">
-        <div class="tray-plate"></div>
-        <div class="cup" id="cup" data-drink="">
-          <svg viewBox="0 0 80 92" class="cup-svg">
-            <defs>
-              <clipPath id="cupClip"><path d="M14 18 h52 l-6 58 a10 10 0 0 1 -10 8 h-20 a10 10 0 0 1 -10 -8 z"/></clipPath>
-            </defs>
-            <path class="cup-liquid" id="cupLiquid" d="M14 18 h52 l-6 58 a10 10 0 0 1 -10 8 h-20 a10 10 0 0 1 -10 -8 z" clip-path="url(#cupClip)"/>
-            <path class="cup-glass" d="M14 18 h52 l-6 58 a10 10 0 0 1 -10 8 h-20 a10 10 0 0 1 -10 -8 z"/>
-            <ellipse class="cup-rim" cx="40" cy="18" rx="26" ry="7"/>
-            <g class="steam" id="steam"><path d="M30 12 q6 -8 0 -14"/><path d="M40 10 q6 -8 0 -14"/><path d="M50 12 q6 -8 0 -14"/></g>
-          </svg>
-          <div class="cup-badge" id="cupBadge"></div>
-        </div>
-        <div class="tray-extras" id="trayExtras"></div>
-      </div>
+      <div class="tray" id="tray"><div class="tray-plate"></div><div class="cups"></div><div class="tray-extras" id="trayExtras"></div></div>
     </div>
 
     <div class="float-layer" id="floatLayer"></div>
@@ -113,7 +102,7 @@
 
 <div class="overlay show" id="startScreen">
   <div class="sheet">
-    <div class="logo-badge">☕</div>
+    <div class="logo-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h13v7a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V6zm13 1h2.5a2.5 2.5 0 0 1 0 5H16"/><path d="M3 21h13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
     <h1>قهوة البلد</h1>
     <p class="sub">كشك قهوة على الناصية، ووردية واحدة. اسمع الطلب، ركّبه، وسلّمه قبل ما الزبون يزهق.</p>
     <ul class="how">
@@ -140,6 +129,10 @@
     <button class="primary" id="againBtn">وردية تانية</button>
     <p class="hint" id="endHint">الزبون اللي بعدك مستنيك على الناصية.</p>
   </div>
+</div>
+
+<div class="overlay" id="tutorial">
+  <div class="sheet"><div id="tutorialBox"></div></div>
 </div>
 
 <script src="game.js"></script>
