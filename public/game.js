@@ -89,10 +89,18 @@ const L = (obj) => state.lang === 'en' ? obj.en : obj.ar;
 const T = {
   ar:{ cash:'الفلوس', served:'الزباين', streak:'متتالية', drink:'الطلب', sugar:'السكر', extras:'معاه',
        serve:'سلّم الطلب', serveHint:'اختار المشروب الأول', start:'ابدأ الوردية', again:'وردية تانية',
-       shift:'وردية', best:'أحسن وردية', queue:'مستنيين' },
+       shift:'وردية', best:'أحسن وردية', queue:'مستنيين',
+       startBtn:'ابدأ الوردية', startHint:'٨ زباين · ~٣ دقايق · من غير تسجيل',
+       startSub:'كشك قهوة على الناصية، ووردية واحدة. اسمع الطلب، ركّبه، وسلّمه قبل ما الزبون يزهق.',
+       how1:'الزبون بيقول طلبه بصوته — استنى الفقاعة تظهر.', how2:'اختار المشروب والسكر وأي حاجة معاه.', how3:'دوس «سلّم الطلب». كل ما تسرّع، البقشيش يزيد.',
+       resumeAt:'واقف عند وردية', resumeNote:' — الصبر بيقل كل وردية.' },
   en:{ cash:'Cash', served:'Served', streak:'Streak', drink:'Drink', sugar:'Sugar', extras:'With',
        serve:'Serve order', serveHint:'Pick a drink first', start:'Start the shift', again:'One more shift',
-       shift:'Shift', best:'Best shift', queue:'Waiting' }
+       shift:'Shift', best:'Best shift', queue:'Waiting',
+       startBtn:'Start the shift', startHint:'8 customers · ~3 minutes · no sign-up',
+       startSub:'A coffee kiosk on the corner, one shift. Listen to the order, build it, serve it before the customer runs out of patience.',
+       how1:'The customer says the order out loud — wait for the bubble.', how2:'Pick the drink, the sugar and any extras.', how3:'Press serve. The faster you are, the bigger the tip.',
+       resumeAt:'You left off at shift', resumeNote:' — patience is shorter each shift.' }
 };
 
 /* ---------- audio ---------- */
@@ -383,6 +391,14 @@ function syncServe(){
 /* ---------- language ---------- */
 function applyLang(){
   document.documentElement.lang = state.lang;
+  const setT = (id, key) => { const el = document.getElementById(id); if (el) el.textContent = tr(key); };
+  setT('startSub', 'startSub'); setT('startHint', 'startHint');
+  ['how1','how2','how3'].forEach((id, i) => { const el = document.getElementById(id); if (el) el.innerHTML = '<b>' + (state.lang === 'en' ? (i + 1) : ['١','٢','٣'][i]) + '</b> ' + tr(id); });
+  const sb = document.getElementById('startBtn'); if (sb) sb.textContent = tr('startBtn');
+  const sl = document.getElementById('startLang'); if (sl) sl.textContent = state.lang === 'en' ? 'العربية' : 'English';
+  const se = document.getElementById('startSubEn'); if (se) se.style.display = state.lang === 'en' ? 'none' : '';
+  const rn0 = document.getElementById('resumeNote');
+  if (rn0 && state.shift > 1 && rn0.style.display !== 'none') rn0.textContent = tr('resumeAt') + ' ' + state.shift + tr('resumeNote');
   document.documentElement.dir = state.lang === 'en' ? 'ltr' : 'rtl';
   document.querySelectorAll('[data-i18n]').forEach(n => { n.textContent = tr(n.dataset.i18n); });
   $('#langBtn').textContent = state.lang === 'en' ? 'ع' : 'EN';
@@ -785,18 +801,24 @@ function endShift(){
 
 /* ---------- tutorial ---------- */
 function buildTutorial(){
-  const steps = [
+  const stepsAr = [
     { t:'١ · اسمع الطلب', d:'الزبون بيقول طلبه بصوته، وبعد ٢٫٥ ثانية تظهر الفقاعة العربي وتحتها الترجمة الإنجليزي.' },
     { t:'٢ · ركّب الطلب', d:'اختار المشروب، السكر، وأي حاجة معاه. لو الزبون طالب صنفين، دوس على الكوب التاني وكمّل.' },
     { t:'٣ · سلّم قبل ما يزهق', d:'دوس «سلّم الطلب». الغلط بيقلل صبر الزبون، ولو الصبر خلص بيمشي.' }
   ];
+  const stepsEn = [
+    { t:'1 · Hear the order', d:'The customer says it out loud; 2.5 seconds later the Arabic bubble appears with an English subtitle under it.' },
+    { t:'2 · Build the order', d:'Pick the drink, the sugar and any extras. If they ask for two items, tap the second cup and keep going.' },
+    { t:'3 · Serve before they give up', d:'Press serve. A wrong order costs patience, and when patience runs out they walk.' }
+  ];
+  const steps = state.lang === 'en' ? stepsEn : stepsAr;
   let i = 0;
   const box = $('#tutorialBox');
   const paint = () => {
     box.innerHTML = `<div class="tut-step" dir="ltr">${i + 1} / ${steps.length}</div>
       <h3>${steps[i].t}</h3><p>${steps[i].d}</p>
       <div class="tut-dots">${steps.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>
-      <button class="primary" id="tutNext">${i === steps.length - 1 ? 'يلا نبدأ' : 'التالي'}</button>`;
+      <button class="primary" id="tutNext">${i === steps.length - 1 ? (state.lang === 'en' ? "Let's play" : 'يلا نبدأ') : (state.lang === 'en' ? 'Next' : 'التالي')}</button>`;
     $('#tutNext').onclick = () => {
       sfx('click');
       if (i === steps.length - 1){ $('#tutorial').classList.remove('show'); startShift(false); }
@@ -844,6 +866,9 @@ function init(){
   if (amb){ amb.volume = 0.1; amb.play().catch(()=>{}); }
   $('#serveBtn').onclick = serve;
   $('#langBtn').onclick = () => { state.lang = state.lang === 'ar' ? 'en' : 'ar'; sfx('click'); applyLang(); };
+  const slb = $('#startLang');
+  if (slb) slb.onclick = () => { state.lang = state.lang === 'ar' ? 'en' : 'ar'; sfx('click'); applyLang(); };
+  applyLang();
   $('#soundBtn').onclick = () => {
     state.sound = !state.sound;
     $('#soundBtn').classList.toggle('off', !state.sound);

@@ -438,3 +438,21 @@ body{
   .serve-btn{min-width:230px}
   .mismatch{top:16%}
 }
+
+/* ---------- v3.1: real desktop stage (full-bleed scene, customer right, tray centre) ---------- */
+@media (min-width:900px){
+  #app{max-width:100%;box-shadow:none}
+  .hud{padding:12px 32px}
+  .brand-ar{font-size:24px}
+  .kiosk{height:26%}
+  .customer-zone{left:auto;right:4%;width:min(620px,40%);top:22%;bottom:27%;align-items:center}
+  .customer-zone .bubble{max-width:100%}
+  .avatar{width:clamp(160px,30vh,250px)}
+  .counter{height:26%}
+  .tray{justify-content:center;padding-inline-start:0}
+  .prep{bottom:29%}
+  .pad{max-width:1680px;margin:0 auto;padding:16px 34px;gap:18px}
+  .chip{font-size:14px;padding:9px 16px}
+  .serve-btn{min-width:240px}
+  .mismatch{top:22%}
+}
