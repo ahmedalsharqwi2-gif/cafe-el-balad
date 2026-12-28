@@ -32,7 +32,11 @@
     </div>
   </header>
 
+  <div class="shift-bar"><i id="shiftBarFill"></i></div>
+
   <main class="stage">
+    <div class="prep" id="prepBar"><span>بيتحضر…</span><i id="prepFill"></i></div>
+    <div class="mismatch" id="mismatch"></div>
     <div class="sky">
       <div class="moon"></div>
       <div class="stars" id="stars"></div>
@@ -112,6 +116,7 @@
     </ul>
     <p class="sub en-sub">Eight customers, one shift. Listen, build the order, serve it before they lose patience.</p>
     <button class="primary" id="startBtn">ابدأ الوردية</button>
+    <p class="hint" id="resumeNote" style="display:none"></p>
     <p class="hint">٨ زباين · ~٣ دقايق · من غير تسجيل</p>
   </div>
 </div>
@@ -127,6 +132,7 @@
       <div><span id="endStreak">0</span><small>أطول متتالية</small></div>
     </div>
     <button class="primary" id="againBtn">وردية تانية</button>
+    <button class="ghost" id="restartBtn">ابدأ من الأول</button>
     <p class="hint" id="endHint">الزبون اللي بعدك مستنيك على الناصية.</p>
   </div>
 </div>
@@ -135,6 +141,7 @@
   <div class="sheet"><div id="tutorialBox"></div></div>
 </div>
 
+<audio id="amb" loop preload="auto" src="audio/ambience.mp3"></audio>
 <script src="game.js"></script>
 </body>
 </html>

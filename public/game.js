@@ -126,6 +126,8 @@ function noiseBurst(dur=0.35, gain=0.05, freq=900){
   n.connect(bp).connect(g).connect(ctx.destination); n.start();
 }
 function sfx(kind){
+  if (kind === 'step'){ if (!state.sound) return; noiseBurst(0.14, 0.045, 380); return; }
+  if (!state.sound) return;
   switch(kind){
     case 'click': tone(520, 0.06, 'triangle', 0.06); break;
     case 'pour': noiseBurst(0.5, 0.05, 1100); tone(300,0.4,'sine',0.03); break;
@@ -138,7 +140,15 @@ function sfx(kind){
   }
 }
 let voiceAudio = null;
+function duckAmb(on){
+  const amb = $('#amb');
+  if (!amb) return;
+  try { amb.volume = on ? 0.028 : 0.1; } catch(e){}
+}
 function playClip(name){
+  duckAmb(true);
+  clearTimeout(duckAmb._t);
+  duckAmb._t = setTimeout(() => duckAmb(false), 4200);
   if (!state.sound) return true;
   try {
     if (voiceAudio) voiceAudio.pause();
@@ -356,6 +366,8 @@ function updateHud(){
   $('#streak').textContent = state.streak;
   $('#streakBox').classList.toggle('hot', state.streak >= 3);
   const sh = $('#shiftVal'); if (sh) sh.textContent = state.shift;
+  const pb = $('#shiftBarFill');
+  if (pb) pb.style.width = Math.min(100, Math.round((state.index / CUSTOMERS.length) * 100)) + '%';
 }
 
 function syncServe(){
@@ -363,7 +375,7 @@ function syncServe(){
   const it = state.items[0];
   let ready = !!it.drink && !!it.sugar;
   for (let i = 1; i < state.neededItems; i++) ready = ready && !!state.items[i].drink && !!state.items[i].sugar;
-  btn.disabled = !ready || state.busy;
+  btn.disabled = !ready || state.busy || !!state.preparing;
   $('#serveHint').textContent = ready ? '' : tr('serveHint');
   $('#serveHint').style.display = ready ? 'none' : '';
 }
@@ -470,7 +482,7 @@ function nextCustomer(){
 
   av.innerHTML = avatarSVG(c.look);
   av.classList.remove('talking','happy','angry');
-  wrap.classList.remove('in'); void wrap.offsetWidth; wrap.classList.add('in');
+  wrap.classList.remove('in','out','walk'); void wrap.offsetWidth; wrap.classList.add('in');
   $('#nameTag').textContent = state.lang === 'en' ? c.nameEn + ' · ' + c.roleEn : c.nameAr + ' · ' + c.roleAr;
 
   setTimeout(() => {
@@ -572,6 +584,53 @@ function toast(text, kind){
   setTimeout(() => d.remove(), 1500);
 }
 
+function flyCupToCustomer(){
+  const cup = document.querySelector('[data-cup="0"]');
+  const av = $('#avatarWrap');
+  if (!cup || !av) return;
+  const c = cup.getBoundingClientRect(), a = av.getBoundingClientRect();
+  cup.style.setProperty('--fly-x', ((a.left + a.width / 2) - (c.left + c.width / 2)).toFixed(0) + 'px');
+  cup.style.setProperty('--fly-y', ((a.top + a.height * 0.55) - (c.top + c.height / 2)).toFixed(0) + 'px');
+  cup.classList.add('flying');
+  setTimeout(() => cup.classList.remove('flying'), 680);
+}
+
+function showMismatch(){
+  const o = state.currentOrder; if (!o) return;
+  const nameD = (k) => (k && DRINKS[k]) ? L(DRINKS[k]) : '—';
+  const nameS = (k) => (k && SUGARS[k]) ? L(SUGARS[k]) : '—';
+  const nameE = (k) => (k && EXTRAS[k]) ? L(EXTRAS[k]) : (k || '—');
+  const mine = state.items.slice(0, state.neededItems).map(i => ({ drink: i.drink, sugar: i.sugar }));
+  const bits = [];
+  for (let i = 0; i < Math.max(o.items.length, mine.length); i++){
+    const w = o.items[i] || {}, m = mine[i] || {};
+    if (w.drink !== m.drink || w.sugar !== m.sugar){
+      bits.push((i + 1) + ': ' + nameD(w.drink) + ' ' + nameS(w.sugar) + ' / ' + nameD(m.drink) + ' ' + nameS(m.sugar));
+    }
+  }
+  const wE = (o.extras || []).slice().sort().join(','), mE = Array.from(state.extras).sort().join(',');
+  if (wE !== mE){
+    bits.push(tr('extras') + ': ' + ((o.extras || []).map(nameE).join(' + ') || '—') + ' / ' + (Array.from(state.extras).map(nameE).join(' + ') || '—'));
+  }
+  if (!bits.length) return;
+  const box = $('#mismatch');
+  if (box){
+    box.innerHTML = '<b>' + (state.lang === 'en' ? 'Asked for / you served' : 'طلبه / اللي سلمته') + '</b>' + bits.map(b => '<span>' + b + '</span>').join('');
+    box.classList.add('show');
+    clearTimeout(showMismatch._t);
+    showMismatch._t = setTimeout(() => box.classList.remove('show'), 3400);
+  }
+  const keysD = Object.keys(DRINKS), keysS = Object.keys(SUGARS);
+  const rowD = Array.from(document.querySelectorAll('#drinkRow .chip'));
+  const rowS = Array.from(document.querySelectorAll('#sugarRow .chip'));
+  for (let i = 0; i < o.items.length; i++){
+    const w = o.items[i], m = mine[i] || {};
+    if (w.drink !== m.drink && rowD[keysD.indexOf(w.drink)]) rowD[keysD.indexOf(w.drink)].classList.add('wrong');
+    if (w.sugar !== m.sugar && rowS[keysS.indexOf(w.sugar)]) rowS[keysS.indexOf(w.sugar)].classList.add('wrong');
+  }
+  setTimeout(() => document.querySelectorAll('.chip.wrong').forEach(b => b.classList.remove('wrong')), 2800);
+}
+
 function isCorrect(){
   const o = state.currentOrder; if (!o) return false;
   if (state.neededItems !== o.items.length) return false;
@@ -586,9 +645,38 @@ function isCorrect(){
 }
 
 function serve(){
-  if (state.busy || !state.current) return;
+  if (state.busy || state.preparing || !state.current) return;
   const it = state.items[0];
   if (!it.drink || !it.sugar) return;
+  state.preparing = true;
+  syncServe();
+  startPrepare(820 + Math.round(Math.random() * 380));
+}
+
+/* the cup is actually made before it can be served */
+function startPrepare(ms){
+  const bar = $('#prepBar'), fill = $('#prepFill');
+  const cup = document.querySelector('[data-cup="0"]');
+  if (cup) cup.classList.add('brewing');
+  if (bar){
+    bar.classList.add('show');
+    if (fill){
+      fill.style.transition = 'none'; fill.style.width = '0%';
+      requestAnimationFrame(() => { fill.style.transition = 'width ' + ms + 'ms linear'; fill.style.width = '100%'; });
+    }
+  }
+  sfx('pour');
+  setTimeout(() => {
+    if (bar) bar.classList.remove('show');
+    if (cup) cup.classList.remove('brewing');
+    state.preparing = false;
+    resolveServe();
+  }, ms);
+}
+
+function resolveServe(){
+  const it = state.items[0];
+  if (!it.drink || !it.sugar) { syncServe(); return; }
   state.busy = true; syncServe();
   const av = $('#avatar');
   const c = state.current;
@@ -606,6 +694,7 @@ function serve(){
     $('#patience').classList.remove('show');
     sfx('correct'); setTimeout(() => sfx('coin'), 120);
     av.classList.add('happy');
+    flyCupToCustomer();
     const rect = $('#tray').getBoundingClientRect();
     floatText('+' + gain + ' ج', rect.left + rect.width / 2 - 20, rect.top - 10);
     flyCoins(3);
@@ -621,6 +710,7 @@ function serve(){
     av.classList.add('angry');
     toast(state.lang === 'en' ? 'That is not my order!' : 'ده مش طلبي!', 'bad');
     speak(state.lang === 'en' ? 'That is not my order!' : 'ده مش طلبي!', 'angry_' + c.voice);
+    showMismatch();
     updateHud();
     setTimeout(() => av.classList.remove('angry'), 600);
     state.busy = false; syncServe();
@@ -629,12 +719,14 @@ function serve(){
 
 function leaveCustomer(){
   const wrap = $('#avatarWrap');
-  wrap.classList.remove('in'); wrap.classList.add('out');
+  wrap.classList.remove('in'); wrap.classList.add('out','walk');
   $('#bubble').classList.remove('show');
   $('#nameTag').classList.remove('show');
   state.index += 1;
   state.busy = false;
-  setTimeout(() => { if (state.started) nextCustomer(); }, 520);
+  setTimeout(() => sfx('step'), 110);
+  setTimeout(() => wrap.classList.remove('walk'), 640);
+  setTimeout(() => { if (state.started) nextCustomer(); }, 1350);
 }
 
 function timeoutCustomer(){
@@ -684,7 +776,9 @@ function endShift(){
   $('#endHint').textContent = state.lang === 'en'
     ? 'Next shift: shorter patience, more waiting customers.'
     : 'الوردية الجاية: صبر أقصر وزباين مستنيين.';
-  $('#againBtn').textContent = (state.lang === 'en' ? 'Shift ' : 'وردية ') + (state.shift + 1);
+  $('#againBtn').textContent = (state.lang === 'en' ? 'Continue: shift ' : 'كمّل من وردية ') + (state.shift + 1);
+  const rb = $('#restartBtn');
+  if (rb) rb.textContent = state.lang === 'en' ? 'Start over' : 'ابدأ من الأول';
   $('#endScreen').classList.add('show');
   sfx('bell');
 }
@@ -699,7 +793,7 @@ function buildTutorial(){
   let i = 0;
   const box = $('#tutorialBox');
   const paint = () => {
-    box.innerHTML = `<div class="tut-step">${i + 1} / ${steps.length}</div>
+    box.innerHTML = `<div class="tut-step" dir="ltr">${i + 1} / ${steps.length}</div>
       <h3>${steps[i].t}</h3><p>${steps[i].d}</p>
       <div class="tut-dots">${steps.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>
       <button class="primary" id="tutNext">${i === steps.length - 1 ? 'يلا نبدأ' : 'التالي'}</button>`;
@@ -739,6 +833,15 @@ function init(){
   renderChips(); renderTray(); updateHud(); syncServe();
   $('#startBtn').onclick = () => { audioCtx(); buildTutorial(); };
   $('#againBtn').onclick = () => { startShift(true); };
+  const rb0 = $('#restartBtn');
+  if (rb0) rb0.onclick = () => { try { localStorage.setItem('cafe_shift', '1'); } catch(e){} state.shift = 1; startShift(false); };
+  const rn = $('#resumeNote');
+  if (rn && state.shift > 1){
+    rn.textContent = (state.lang === 'en' ? 'You left off at shift ' : 'واقف عند وردية ') + state.shift + (state.lang === 'en' ? ' — patience is shorter each shift.' : ' — الصبر بيقل كل وردية.');
+    rn.style.display = '';
+  }
+  const amb = $('#amb');
+  if (amb){ amb.volume = 0.1; amb.play().catch(()=>{}); }
   $('#serveBtn').onclick = serve;
   $('#langBtn').onclick = () => { state.lang = state.lang === 'ar' ? 'en' : 'ar'; sfx('click'); applyLang(); };
   $('#soundBtn').onclick = () => {
