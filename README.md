@@ -24,7 +24,7 @@ A small Egyptian-dialect browser game: one coffee-kiosk shift, eight customers w
 - Installable PWA: `manifest.json` + `sw.js` (offline shell).
 
 ## How it was built (tools and models)
-- AI coding agents — wrote the game code (loop, order model, patience and scoring, tutorial and results screen), the Egyptian-Arabic script and the UI copy, iterating against a real browser.
+- AI assistants were used in writing, testing and reviewing the code. Ahmed directed the project and made the decisions.
 - Gemini TTS (Google AI Studio) — generated the 22 Egyptian-Arabic voice clips offline, one distinct voice per regular; shipped as MP3s, no key and no cost at runtime.
 - Playwright — automated playthroughs (correct serve, wrong serve, timeout, next shift) before each deploy.
 - Cloudflare Workers + Wrangler — hosting and deploy of the static build.
